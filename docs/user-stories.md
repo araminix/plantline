@@ -238,7 +238,7 @@ layer (modules only when searched for, since there are thousands) and show one o
 describes it.
 
 **US-38 Take the results away.** I export the recognised objects as GeoJSON (points for blocks, lines and polygons for
-shapes, with their kind, block, layer and attributes) and the totals as CSV. CSV cells cannot run as spreadsheet
+shapes, with their kind, block, layer and attributes) and the totals as CSV (a solar plant's with its installed capacity in kWp). CSV cells cannot run as spreadsheet
 formulas.
 
 **US-39 Large drawings.** A real plant drawing with tens of thousands of nested block copies opens without slowing or

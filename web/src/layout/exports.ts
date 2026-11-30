@@ -44,10 +44,18 @@ export function toGeoJson(drawing: Drawing, recognition: Recognition, project: P
     return JSON.stringify({ type: "FeatureCollection", features });
 }
 
-/** The totals as CSV: kind (stable key), name (in the user's language), count and length in metres. */
-export function toCsv(totals: readonly Total[], name: (kind: LayoutKind) => string): string {
+/**
+ * The totals as CSV: kind (stable key), name (in the user's language), count and length in metres. With `capacity` (a
+ * solar plant), a last column and a last row give the installed capacity in kWp.
+ */
+export function toCsv(totals: readonly Total[], name: (kind: LayoutKind) => string, capacity?: { name: string; kwp: number }): string {
     const rows = totals.map((total) => [total.kind, name(total.kind), String(total.count), total.measure === "length" ? total.lengthM.toFixed(1) : ""]);
-    return [["kind", "name", "count", "length_m"], ...rows].map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
+    const table = [["kind", "name", "count", "length_m"], ...rows];
+    if (capacity) {
+        table.forEach((row, index) => row.push(index === 0 ? "capacity_kwp" : ""));
+        table.push(["installedCapacity", capacity.name, "", "", capacity.kwp.toFixed(1)]);
+    }
+    return table.map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
 }
 
 const round = (value: number) => Math.round(value * 1e7) / 1e7;

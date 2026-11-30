@@ -11,6 +11,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
   one back.
 - Each language has its flag in the language list.
 - The browser tab is named after the diagram, or the drawing on the map ("Field A · plantline").
+- A solar drawing's CSV export has its installed capacity in kWp, in a column and a row of its own.
 - A check for groups of connected elements with no path to a grid connection; clicking it selects the group.
 
 ### Changed

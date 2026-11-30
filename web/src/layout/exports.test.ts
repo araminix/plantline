@@ -43,4 +43,9 @@ describe("layout exports", () => {
         );
         expect(csv).toBe(`kind,name,count,length_m\npvTable,"PV ""table"", fixed",40,\ncable,'=HYPERLINK(),4,512.3\n`);
     });
+
+    it("add a solar plant's installed capacity to the CSV, in a column and a row of its own", () => {
+        const csv = toCsv([{ kind: "pvModule", measure: "count", count: 17024, lengthM: 0 }], () => "PV module", { name: "Installed capacity", kwp: 10044.16 });
+        expect(csv).toBe("kind,name,count,length_m,capacity_kwp\npvModule,PV module,17024,,\ninstalledCapacity,Installed capacity,,,10044.2\n");
+    });
 });

@@ -578,7 +578,7 @@ export function LayoutView({ plant, onPlantChange, hidden }: { plant: PlantType;
                                 <Download size={16} aria-hidden="true" />
                                 GeoJSON
                             </button>
-                            <button type="button" className="button" onClick={() => recognition && download(`${baseName}.csv`, toCsv(recognition.totals, kindName), "text/csv")}>
+                            <button type="button" className="button" onClick={() => recognition && download(`${baseName}.csv`, toCsv(recognition.totals, kindName, plant === "solar" ? { name: t("layout.capacity"), kwp } : undefined), "text/csv")}>
                                 <Download size={16} aria-hidden="true" />
                                 CSV
                             </button>
