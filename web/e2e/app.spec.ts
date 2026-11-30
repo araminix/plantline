@@ -660,12 +660,22 @@ test("reports a reader that cannot start at once, and reads the drawing after tr
     await expect(page.locator(".totals tr", { hasText: "Wind turbine" }).locator("td").last()).toHaveText("10", { timeout: 60_000 });
 });
 
+test("asks for the reader's start file by its build, so a copy kept from before a deploy is not used", async ({ page }) => {
+    await start(page, "Wind farm");
+    await page.getByRole("tab", { name: "Plant layout" }).click();
+    const asked = page.waitForRequest(/cad\/_framework\/dotnet\.js/);
+    await page.locator(".sample-card[aria-current]").click();
+    expect((await asked).url()).toMatch(/dotnet\.js\?v=[0-9a-f]{12}$/);
+    if (isPhone(page)) await page.getByRole("button", { name: "Drawing details" }).click();
+    await expect(page.locator(".totals tr", { hasText: "Wind turbine" }).locator("td").last()).toHaveText("10", { timeout: 60_000 });
+});
+
 test("cancels a reading and ends its worker", async ({ page }) => {
     await start(page, "Wind farm");
     // The reader's start is held, so the reading is still going when Cancel is pressed
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
-    await page.context().route(/dotnet\.js$/, async (route) => {
+    await page.context().route(/dotnet\.js\?/, async (route) => {
         await held;
         await route.continue().catch(() => {});
     });

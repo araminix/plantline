@@ -38,6 +38,9 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 - Arrow keys, Delete and Escape pressed in an open menu no longer move, delete or deselect the selected elements.
 - Undoing a new diagram of another plant type brings the old diagram back with its own plant type.
 - The right mouse button no longer drags elements or selects areas.
+- Right after a new version of the site went live, a drawing could fail with "The drawing reader could not be
+  loaded": the browser still had the last version's start file of the reader, which names files that were replaced.
+  The app now asks for that file by its build.
 
 ## 0.7.0
 

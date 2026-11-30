@@ -17,7 +17,8 @@ const failed = new Promise<never>((_resolve, reject) => {
     self.addEventListener("error", fail);
 });
 
-const runtimeUrl = new URL(`${import.meta.env.BASE_URL}cad/_framework/dotnet.js`, self.location.origin).href;
+// Asked for by its build (vite.config.ts), so a copy the browser kept from before a deploy is never used
+const runtimeUrl = new URL(`${import.meta.env.BASE_URL}cad/_framework/dotnet.js?v=${import.meta.env.VITE_CAD_VERSION}`, self.location.origin).href;
 
 const exports: Promise<CadExports> = Promise.race([
     import(/* @vite-ignore */ runtimeUrl).then(async ({ dotnet }) => {
