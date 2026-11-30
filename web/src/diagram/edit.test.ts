@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { alignNodes, copyItems, distributeNodes, flipNodes, itemsInBox, pasteItems, resizeBusbar, rotateNodes } from "./edit";
-import { addNote, connect, emptyDiagram, footprint, overlaps, updateLink, type Diagram, type DiagramNode } from "./model";
+import { addNode, addNote, connect, emptyDiagram, footprint, overlaps, updateLink, type Diagram, type DiagramNode } from "./model";
 
 const node = (id: string, kind: DiagramNode["kind"], x: number, y: number): DiagramNode => ({
     id,
@@ -24,6 +24,23 @@ function sample(): Diagram {
 }
 const at = (diagram: Diagram, id: string) => diagram.nodes.find((n) => n.id === id)!;
 const all = new Set(["bus", "cb", "fu"]);
+
+describe("pasting at a point", () => {
+    it("puts the middle of the copies on the point, on the grid, and moves a route with them", () => {
+        const a = addNode(emptyDiagram("solar"), "breaker", 100, 100);
+        const b = addNode(a.diagram, "inverter", 100, 300);
+        const linked = connect(b.diagram, a.id, b.id)!;
+        const routed = { ...linked, links: linked.links.map((link) => ({ ...link, route: [200] })) };
+        const pasted = pasteItems(routed, copyItems(routed, new Set([a.id, b.id])), { x: 507, y: 498 });
+        const copies = pasted.diagram.nodes.slice(2);
+        expect(copies.map(({ x, y }) => ({ x, y }))).toEqual([
+            { x: 500, y: 400 },
+            { x: 500, y: 600 },
+        ]);
+        // The route's one segment runs across: its y moved down by 300
+        expect(pasted.diagram.links[1]!.route).toEqual([500]);
+    });
+});
 
 describe("group editing", () => {
     it("selects by area as in CAD: wholly inside left to right, touched right to left", () => {

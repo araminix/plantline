@@ -97,6 +97,12 @@ the grid point under the pointer, or I tap it and it appears in the middle of th
   grid units.
 - The label of the element selected alone can be dragged to another place.
 
+**US-11b Use the right-click menu.** A right click in the diagram (or the keyboard's menu key on an element) opens a
+menu of what can be done there: on an element or a selection, connect from it, duplicate, copy, cut, rotate, flip,
+zoom to it and delete; on the empty drawing, paste at that point, add a text or an area there, select all and fit to
+the screen; on a line, route it automatically and delete. Arrow keys move through it, Escape closes it, and it stays
+within the screen. A finger has no right click: its actions are in the bar at the bottom.
+
 **US-12 Connect equipment.** I connect two elements by dragging from a connection point of one onto the other, or
 with Connect, picking the first and then the second element (or starting from the selected one). Lines run straight
 down and across, and reach anywhere along a busbar. An element cannot be connected to itself or twice to the same

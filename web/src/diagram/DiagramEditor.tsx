@@ -1,14 +1,14 @@
-import { Cable, ChevronDown, CircleCheck, Ellipsis, FilePlus, FileText, FolderOpen, Image, Keyboard, Maximize, Plus, Printer, Redo2, Save, ScanSearch, SlidersHorizontal, Sparkles, SquareDashed, Trash2, TriangleAlert, Type, Undo2, Workflow, X, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ChangeEvent, type ReactNode, type Ref } from "react";
+import { BoxSelect, Cable, ChevronDown, ClipboardPaste, Copy, CopyPlus, TrianglesCenterlineDashedVertical, RotateCw, Scissors, Spline, CircleCheck, Ellipsis, FilePlus, FileText, FolderOpen, Image, Keyboard, Maximize, Plus, Printer, Redo2, Save, ScanSearch, SlidersHorizontal, Sparkles, SquareDashed, Trash2, TriangleAlert, Type, Undo2, Workflow, X, ZoomIn, ZoomOut } from "lucide-react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ChangeEvent, type ReactNode, type Ref } from "react";
 import { useI18n } from "../i18n/i18n";
 import { PLANT_ICONS, PLANT_TYPES, type NodeKind, type PlantType } from "../plants";
 import { readStored, writeStored } from "../settings";
-import { IconButton, Menu, Spoken, type MenuItem } from "../ui/controls";
+import { ContextMenu, IconButton, Menu, Spoken, type MenuItem } from "../ui/controls";
 import { isTyping } from "../ui/keys";
 import { Logo } from "../ui/Logo";
 import { pageTitle } from "../ui/title";
 import { arrange } from "./arrange";
-import { Canvas, type CanvasHandle, type Selection } from "./Canvas";
+import { Canvas, type CanvasHandle, type CanvasMenu, type Selection } from "./Canvas";
 import { checkDiagram } from "./checks";
 import { exampleDiagram } from "./examples";
 import type { Wording } from "./DiagramContent";
@@ -18,9 +18,9 @@ import { useHistory } from "./history";
 import { Inspector } from "./Inspector";
 import { NewDiagram, type Start } from "./NewDiagram";
 import { alignNodes, copyItems, distributeNodes, flipNodes, pasteItems, rotateNodes, type Alignment, type Clip } from "./edit";
-import { addNode, addNote, connect, emptyDiagram, GRID, moveNodes, removeItems, type Diagram, type DiagramNote, type Point } from "./model";
+import { addNode, addNote, connect, emptyDiagram, GRID, moveNodes, removeItems, updateLink, type Diagram, type DiagramNote, type Point } from "./model";
 import { Palette } from "./Palette";
-import { Shortcuts } from "./Shortcuts";
+import { COMMAND, Shortcuts } from "./Shortcuts";
 import { SymbolIcon } from "./symbols";
 
 /** Where the diagram is kept in this browser. */
@@ -57,6 +57,8 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
     const zoomLevel = new Intl.NumberFormat(lang, { style: "percent" }).format(zoom);
     const [shortcuts, setShortcuts] = useState(false);
     const [creating, setCreating] = useState<Start | null>(null);
+    // The menu of a right click: where it opened, and on what
+    const [menu, setMenu] = useState<CanvasMenu | null>(null);
     useImperativeHandle(ref, () => ({ startNew: () => setCreating("empty") }), []);
     const fileInput = useRef<HTMLInputElement>(null);
     const issues = useMemo(() => checkDiagram(diagram), [diagram]);
@@ -100,8 +102,8 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
         setSheet(null);
     };
 
-    const addAnnotation = (kind: DiagramNote["kind"]) => {
-        const { x, y } = canvas.current?.centre() ?? { x: 200, y: 200 };
+    const addAnnotation = (kind: DiagramNote["kind"], at?: Point) => {
+        const { x, y } = at ?? canvas.current?.centre() ?? { x: 200, y: 200 };
         const added = addNote(diagram, kind, t(kind === "text" ? "note.text" : "note.area"), x, y);
         history.commit(added.diagram);
         setSelection({ nodes: [added.id], link: null });
@@ -114,9 +116,9 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
         history.commit(next);
         setSelection({ nodes, link: null });
     };
-    const paste = (clip: Clip | null) => {
+    const paste = (clip: Clip | null, at?: Point) => {
         if (!clip || (clip.nodes.length === 0 && clip.notes.length === 0)) return;
-        const pasted = pasteItems(diagram, clip);
+        const pasted = pasteItems(diagram, clip, at);
         change(pasted.diagram, pasted.ids);
     };
     const groupActions = {
@@ -126,6 +128,8 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
         onAlign: (how: Alignment) => change(alignNodes(diagram, chosen, how)),
         onDistribute: (across: boolean) => change(distributeNodes(diagram, chosen, across)),
     };
+
+    const selectAll = () => setSelection({ nodes: [...diagram.nodes, ...diagram.notes].map((item) => item.id), link: null });
 
     const remove = (of: Selection = selection) => {
         if (of.nodes.length === 0 && !of.link) return;
@@ -191,7 +195,7 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
             else if (view === "selection") canvas.current?.zoomToItems(current.nodes);
             else if (view === "actual") canvas.current?.zoomTo(1);
             else if (key === "delete" || key === "backspace") remove(current);
-            else if (command && key === "a") setSelection({ nodes: [...diagram.nodes, ...diagram.notes].map((item) => item.id), link: null });
+            else if (command && key === "a") selectAll();
             else if (command && key === "c" && any) clipboard.current = copyItems(diagram, ids);
             else if (command && key === "x" && any) {
                 clipboard.current = copyItems(diagram, ids);
@@ -217,6 +221,62 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
     });
 
     const anything = selection.nodes.length > 0 || selection.link !== null;
+    const closeMenu = useCallback(() => setMenu(null), []);
+
+    // A right click on something not selected selects it alone; the menu then acts on the selection
+    const openMenu = (opened: CanvasMenu) => {
+        if (connectFrom !== undefined) return;
+        if (opened.item && !selection.nodes.includes(opened.item)) setSelection({ nodes: [opened.item], link: null });
+        else if (opened.link) setSelection({ nodes: [], link: opened.link });
+        setMenu(opened);
+    };
+    const menuItems = (): (MenuItem | null)[] => {
+        if (!menu) return [];
+        const keys = (key: string) => `${COMMAND} ${key}`;
+        const erase: MenuItem = { label: t("action.delete"), icon: <Trash2 size={16} />, keys: "Del", onSelect: () => remove() };
+        if (menu.link) {
+            const link = diagram.links.find((candidate) => candidate.id === menu.link);
+            const reroute: MenuItem = { label: t("link.autoRoute"), icon: <Spline size={16} />, onSelect: () => history.commit(updateLink(diagram, menu.link!, { route: null })) };
+            return [...(link?.route && !link.straight ? [reroute, null] : []), erase];
+        }
+        if (!menu.item) {
+            return [
+                { label: t("action.paste"), icon: <ClipboardPaste size={16} />, keys: keys("V"), disabled: !clipboard.current, onSelect: () => paste(clipboard.current, menu.at) },
+                null,
+                { label: t("action.addText"), icon: <Type size={16} />, onSelect: () => addAnnotation("text", menu.at) },
+                { label: t("action.addArea"), icon: <SquareDashed size={16} />, onSelect: () => addAnnotation("area", menu.at) },
+                null,
+                { label: t("shortcut.all"), icon: <BoxSelect size={16} />, keys: keys("A"), disabled: !drawn, onSelect: selectAll },
+                { label: t("action.fit"), icon: <Maximize size={16} />, keys: "⇧ 1", disabled: !drawn, onSelect: () => canvas.current?.fit() },
+            ];
+        }
+        const elements = diagram.nodes.filter((node) => chosen.has(node.id));
+        const [only] = selection.nodes.length === 1 ? elements : [];
+        return [
+            ...(only ? [{ label: t("action.connectFrom"), icon: <Cable size={16} />, keys: "Enter", onSelect: () => startConnect(only.id) }] : []),
+            { label: t("action.duplicate"), icon: <CopyPlus size={16} />, keys: keys("D"), onSelect: groupActions.onDuplicate },
+            { label: t("action.copy"), icon: <Copy size={16} />, keys: keys("C"), onSelect: () => (clipboard.current = copyItems(diagram, chosen)) },
+            {
+                label: t("action.cut"),
+                icon: <Scissors size={16} />,
+                keys: keys("X"),
+                onSelect: () => {
+                    clipboard.current = copyItems(diagram, chosen);
+                    remove();
+                },
+            },
+            null,
+            ...(elements.length > 0
+                ? [
+                      { label: t("action.rotate"), icon: <RotateCw size={16} />, keys: "R", onSelect: groupActions.onRotate },
+                      { label: t("action.flip"), icon: <TrianglesCenterlineDashedVertical size={16} />, keys: "⇧ H", onSelect: groupActions.onFlip },
+                  ]
+                : []),
+            { label: t("action.zoomSelection"), icon: <ScanSearch size={16} />, keys: "⇧ 2", onSelect: () => canvas.current?.zoomToItems(selection.nodes) },
+            null,
+            erase,
+        ];
+    };
     const drawn = diagram.nodes.length > 0 || diagram.notes.length > 0;
     const problems = issues.length === 0 ? t("checks.ok") : t("checks.problems", { count: issues.length });
     const arrangeAll = () => {
@@ -351,6 +411,7 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
                         onCommit={history.commit}
                         onPick={pick}
                         onActivate={(nodeId) => (connectFrom === undefined ? startConnect(nodeId) : pick(nodeId))}
+                        onMenu={openMenu}
                         onZoom={setZoom}
                         overviewLabel={t("overview.label")}
                     />
@@ -411,6 +472,7 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
                 <Menu label={t("action.more")} icon={<Ellipsis size={20} />} iconOnly alignEnd items={[...fileItems, null, ...moreItems]} />
             </nav>
             <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(event) => void openFile(event)} />
+            {menu && <ContextMenu at={menu} label={t("canvas.label")} items={menuItems()} onClose={closeMenu} />}
             {shortcuts && (
                 <Shortcuts onClose={() => setShortcuts(false)} />
             )}

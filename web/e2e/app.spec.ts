@@ -380,6 +380,37 @@ test("describes a transformer with its own fields, shows them on the drawing, an
     await expect(persian.getByRole("radio", { name: "برنامه‌ریزی‌شده" })).toHaveAttribute("aria-checked", "true");
 });
 
+test("opens a menu on a right click, used with the mouse or the keys", async ({ page }) => {
+    test.skip(isPhone(page), "a finger has no right click: its actions are in the bottom bar");
+    await start(page, "Hydropower");
+    await page.getByRole("button", { name: "Example: Hydropower" }).click();
+    await expect(page.locator("[data-node]")).toHaveCount(11);
+    const generator = page.locator("[data-node]", { hasText: "G1" }).first();
+    const box = (await generator.boundingBox())!;
+    // The element is selected, the menu's first item has the focus, and the keys stay in the menu
+    await page.mouse.click(box.x + 20, box.y + box.height / 2, { button: "right" });
+    const menu = page.getByRole("menu", { name: "Single-line diagram" });
+    await expect(menu.getByRole("menuitem").first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.getByRole("menuitem", { name: "Duplicate" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeHidden();
+    await expect(page.locator("[data-node]")).toHaveCount(12);
+    // Escape closes it; a menu at the screen's edge stays on the screen
+    await page.mouse.click(box.x + 20, box.y + box.height / 2, { button: "right" });
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    const canvas = (await page.locator("svg.canvas").boundingBox())!;
+    await page.mouse.click(canvas.x + canvas.width - 6, canvas.y + canvas.height - 6, { button: "right" });
+    await expect(menu.getByRole("menuitem", { name: "Select all" })).toBeVisible();
+    const placed = (await menu.boundingBox())!;
+    const view = page.viewportSize()!;
+    expect(placed.x + placed.width).toBeLessThanOrEqual(view.width);
+    expect(placed.y + placed.height).toBeLessThanOrEqual(view.height);
+    await menu.getByRole("menuitem", { name: "Select all" }).click();
+    await expect(page.getByRole("heading", { name: "12 elements selected" })).toBeVisible();
+});
+
 test("opens a ready-made example from the empty diagram, with no problems, of this or another plant type", async ({ page }) => {
     await start(page, "Hydropower");
     await expect(page.getByRole("heading", { name: "Start your single-line diagram" })).toBeVisible();

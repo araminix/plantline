@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { parseNumber } from "./number";
 
@@ -86,19 +86,7 @@ export function Menu({ label, icon, items, iconOnly = false, alignEnd = false, c
     const toggle = () => (place ? close(false) : setPlace(placeUnder(button.current!, alignEnd)));
     useAnchored(place !== null, button, list, alignEnd, setPlace, () => list.current?.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus());
 
-    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        const entries = [...list.current!.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not(:disabled)")];
-        const at = entries.indexOf(document.activeElement as HTMLButtonElement);
-        const go = (index: number) => entries[(index + entries.length) % entries.length]?.focus();
-        if (event.key === "ArrowDown") go(at + 1);
-        else if (event.key === "ArrowUp") go(at - 1);
-        else if (event.key === "Home") go(0);
-        else if (event.key === "End") go(entries.length - 1);
-        else if (event.key === "Escape") close(true);
-        else if (event.key === "Tab") close(false);
-        else return;
-        event.preventDefault();
-    };
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => menuKey(event, close);
 
     const classes = [iconOnly ? "icon-button" : "button", className].filter(Boolean).join(" ");
     return (
@@ -111,30 +99,103 @@ export function Menu({ label, icon, items, iconOnly = false, alignEnd = false, c
             {place &&
                 createPortal(
                     <div ref={list} className="menu-list" role="menu" id={id} aria-label={label} style={place} onKeyDown={onKeyDown}>
-                        {items.map((item, index) =>
-                            item === null ? (
-                                <hr key={index} />
-                            ) : (
-                                <button
-                                    key={item.label}
-                                    type="button"
-                                    role="menuitem"
-                                    disabled={item.disabled}
-                                    onClick={() => {
-                                        close(true);
-                                        item.onSelect();
-                                    }}
-                                >
-                                    {item.icon}
-                                    {item.label}
-                                    {item.keys && <kbd aria-hidden="true">{item.keys}</kbd>}
-                                </button>
-                            ),
-                        )}
+                        <MenuItems items={items} close={close} />
                     </div>,
                     document.body,
                 )}
         </>
+    );
+}
+
+/** A menu's keys: arrows, Home and End move between its items, wrapping around; Escape and Tab close it. */
+function menuKey(event: KeyboardEvent<HTMLDivElement>, close: (refocus: boolean) => void) {
+    const entries = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not(:disabled)")];
+    const at = entries.indexOf(document.activeElement as HTMLButtonElement);
+    const go = (index: number) => entries[(index + entries.length) % entries.length]?.focus();
+    if (event.key === "ArrowDown") go(at + 1);
+    else if (event.key === "ArrowUp") go(at - 1);
+    else if (event.key === "Home") go(0);
+    else if (event.key === "End") go(entries.length - 1);
+    else if (event.key === "Escape") close(true);
+    else if (event.key === "Tab") close(false);
+    else return;
+    event.preventDefault();
+}
+
+/** A menu's items; choosing one closes the menu, then runs it. */
+function MenuItems({ items, close }: { items: (MenuItem | null)[]; close: (refocus: boolean) => void }) {
+    return items.map((item, index) =>
+        item === null ? (
+            <hr key={index} />
+        ) : (
+            <button
+                key={item.label}
+                type="button"
+                role="menuitem"
+                disabled={item.disabled}
+                onClick={() => {
+                    close(true);
+                    item.onSelect();
+                }}
+            >
+                {item.icon}
+                {item.label}
+                {item.keys && <kbd aria-hidden="true">{item.keys}</kbd>}
+            </button>
+        ),
+    );
+}
+
+/**
+ * A menu opened at a point of the screen (a right click, or the keyboard's menu key): the actions for what is there.
+ * It opens from the point towards the end of the line (the start, right to left) and downwards, kept within the
+ * screen; keys as in Menu. A click elsewhere, a scroll or a resize closes it; closing gives the focus back to where
+ * it was.
+ */
+export function ContextMenu({ at, label, items, onClose }: { at: { x: number; y: number }; label: string; items: (MenuItem | null)[]; onClose: () => void }) {
+    const list = useRef<HTMLDivElement>(null);
+    const [place, setPlace] = useState<CSSProperties>({ left: at.x, top: at.y, visibility: "hidden" });
+    const opener = useRef<HTMLElement | SVGElement | null>(null);
+    const close = (refocus: boolean) => {
+        if (refocus) opener.current?.focus();
+        onClose();
+    };
+
+    useLayoutEffect(() => {
+        const menu = list.current;
+        if (!menu) return;
+        const active = document.activeElement;
+        opener.current = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
+        const { width, height } = menu.getBoundingClientRect();
+        const [roomX, roomY] = [document.documentElement.clientWidth, window.innerHeight];
+        const rtl = getComputedStyle(menu).direction === "rtl";
+        const left = Math.max(8, Math.min(rtl ? at.x - width : at.x, roomX - width - 8));
+        setPlace({ left, top: Math.max(8, Math.min(at.y, roomY - height - 8)) });
+    }, [at.x, at.y]);
+    // Once placed it shows, and only then can its first item take the focus
+    useLayoutEffect(() => {
+        if (place.visibility !== "hidden") list.current?.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
+    }, [place]);
+
+    useEffect(() => {
+        const outside = (event: Event) => !list.current?.contains(event.target as Node) && onClose();
+        document.addEventListener("pointerdown", outside, true);
+        window.addEventListener("resize", onClose);
+        window.addEventListener("wheel", onClose, true);
+        window.addEventListener("blur", onClose);
+        return () => {
+            document.removeEventListener("pointerdown", outside, true);
+            window.removeEventListener("resize", onClose);
+            window.removeEventListener("wheel", onClose, true);
+            window.removeEventListener("blur", onClose);
+        };
+    }, [onClose]);
+
+    return createPortal(
+        <div ref={list} className="menu-list" role="menu" aria-label={label} style={place} onKeyDown={(event) => menuKey(event, close)} onContextMenu={(event) => event.preventDefault()}>
+            <MenuItems items={items} close={close} />
+        </div>,
+        document.body,
     );
 }
 

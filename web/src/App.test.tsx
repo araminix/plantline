@@ -218,6 +218,39 @@ describe("the app", () => {
         expect(kept().nodes[0]).toMatchObject({ x, y: y + 20 });
     });
 
+    it("opens a menu on a right click: for the element there, or for the empty drawing", () => {
+        localStorage.setItem("plantline.plant", '"substation"');
+        const { container } = renderApp();
+        fireEvent.click(palette().getByRole("button", { name: "Transformer" }));
+        fireEvent.keyDown(window, { key: "Escape" });
+        const svg = container.querySelector("svg.canvas")!;
+        const items = () => within(screen.getByRole("menu")).getAllByRole("menuitem");
+        const pick = (name: string) => fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name }));
+
+        // On an element: it is selected, and the menu acts on it
+        fireEvent.contextMenu(container.querySelector("[data-node]")!, { clientX: 100, clientY: 100 });
+        expect(items().map((item) => item.textContent!.replace(/(Enter|Ctrl .|Del|R|⇧ .)$/, ""))).toEqual(["Connect from here", "Duplicate", "Copy", "Cut", "Rotate 90°", "Flip", "Zoom to selection", "Delete"]);
+        expect(document.activeElement).toBe(items()[0]);
+        pick("Copy");
+        expect(screen.queryByRole("menu")).toBeNull();
+
+        // On the empty drawing: paste where the pointer is
+        fireEvent.contextMenu(svg, { clientX: 300, clientY: 300 });
+        expect(items().map((item) => item.textContent!.replace(/(Ctrl .|⇧ .)$/, ""))).toEqual(["Paste here", "Add a text", "Add an area", "Select all", "Fit to screen"]);
+        pick("Paste here");
+        expect(kept().nodes).toHaveLength(2);
+        expect(kept().nodes[1]).toMatchObject({ x: 260, y: 260 });
+
+        // Escape closes it and changes nothing; Delete in the menu removes what was clicked
+        fireEvent.contextMenu(svg, { clientX: 300, clientY: 300 });
+        fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        expect(screen.queryByRole("menu")).toBeNull();
+        fireEvent.keyDown(window, { key: "Escape" });
+        fireEvent.contextMenu(container.querySelector("[data-node]")!, { clientX: 100, clientY: 100 });
+        pick("Delete");
+        expect(kept().nodes).toHaveLength(1);
+    });
+
     it("does not drag with the right mouse button", () => {
         localStorage.setItem("plantline.plant", '"substation"');
         const { container } = renderApp();

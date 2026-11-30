@@ -24,6 +24,17 @@ export interface CanvasHandle {
     pointAt(clientX: number, clientY: number): Point | null;
 }
 
+export interface CanvasMenu {
+    /** On the screen. */
+    x: number;
+    y: number;
+    /** In the diagram. */
+    at: Point;
+    /** The element or note there, or the line, or neither (the empty drawing). */
+    item: string | null;
+    link: string | null;
+}
+
 interface Props {
     diagram: Diagram;
     selection: Selection;
@@ -37,6 +48,8 @@ interface Props {
     onPick: (nodeId: string) => void;
     /** Enter on an element reached with the keyboard: connect from it, or to it. */
     onActivate: (nodeId: string) => void;
+    /** A right click, or the keyboard's menu key: what is there, where on the screen and where in the diagram. */
+    onMenu: (menu: CanvasMenu) => void;
     /** The zoom level changed (1 is 100 %). */
     onZoom: (k: number) => void;
     /** The overview's accessible name. */
@@ -75,7 +88,7 @@ const clampZoom = (k: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k));
  * segments and line ends; draw lines from connection points; pick elements to connect.
  */
 export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(props, ref) {
-    const { diagram, selection, connectFrom, wording, label, onSelect, onPreview, onCommit, onPick, onActivate, onZoom, overviewLabel } = props;
+    const { diagram, selection, connectFrom, wording, label, onSelect, onPreview, onCommit, onPick, onActivate, onMenu, onZoom, overviewLabel } = props;
     const svgRef = useRef<SVGSVGElement>(null);
     const [view, setView] = useState<View>({ x: 40, y: 40, k: 1 });
     const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -325,6 +338,20 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(props, ref
         }
     };
 
+    // The app's own menu instead of the browser's. A finger held still selects an area or picks an element up, so
+    // touch has no menu here: its actions are in the bar at the bottom.
+    const onContextMenu = (event: ReactMouseEvent<SVGSVGElement>) => {
+        event.preventDefault();
+        if ((event.nativeEvent as PointerEvent).pointerType === "touch" || gesture.current) return;
+        const target = event.target as Element;
+        const item = target.closest("[data-node]")?.getAttribute("data-node") ?? target.closest("[data-note]")?.getAttribute("data-note") ?? null;
+        const link = item ? null : (target.closest("[data-link]")?.getAttribute("data-link") ?? target.closest("[data-link-ends]")?.getAttribute("data-link-ends") ?? null);
+        // From the keyboard there is no pointer: the menu opens on the element
+        const box = event.clientX === 0 && event.clientY === 0 ? target.getBoundingClientRect() : null;
+        const [x, y] = box ? [box.left + box.width / 2, box.top + box.height / 2] : [event.clientX, event.clientY];
+        onMenu({ x, y, at: toDiagram(local({ clientX: x, clientY: y })), item, link });
+    };
+
     const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
         if (!pointers.current.has(event.pointerId)) return;
         const point = local(event);
@@ -423,6 +450,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(props, ref
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
             onDoubleClick={onDoubleClick}
+            onContextMenu={onContextMenu}
             onFocus={onFocus}
             onKeyDown={onKeyDown}
         >

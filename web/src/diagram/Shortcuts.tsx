@@ -1,7 +1,7 @@
 import { useI18n, type MessageKey } from "../i18n/i18n";
 import { Dialog } from "../ui/Dialog";
 
-const COMMAND = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
+export const COMMAND = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
 /** What each shortcut does, and its keys (pressed together; alternatives separated) or, for a gesture, how. */
 const ROWS: { what: MessageKey; keys?: string[][]; how?: MessageKey }[] = [

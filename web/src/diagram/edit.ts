@@ -33,16 +33,30 @@ export const copyItems = (diagram: Diagram, ids: ReadonlySet<string>): Clip => (
     notes: diagram.notes.filter((note) => ids.has(note.id)),
 });
 
-/** Adds copies with new ids, a few grid steps down and to the right: the first place where they overlap nothing. */
-export function pasteItems(diagram: Diagram, clip: Clip): { diagram: Diagram; ids: string[] } {
-    const taken = diagram.nodes.map(footprint);
-    const fitsAt = (d: number) => clip.nodes.every((node) => !taken.some((box) => overlaps(footprint({ ...node, x: node.x + d, y: node.y + d }), box)));
-    let d = 2 * GRID;
-    while (d < 100 * GRID && !fitsAt(d)) d += 2 * GRID;
+/**
+ * Adds copies with new ids, a few grid steps down and to the right: the first place where they overlap nothing. With
+ * `at`, the copies go there instead, the middle of what they take together on that point (kept on the grid).
+ */
+export function pasteItems(diagram: Diagram, clip: Clip, at?: Point): { diagram: Diagram; ids: string[] } {
+    let [dx, dy] = [0, 0];
+    if (at) {
+        const boxes = [...clip.nodes.map(extent), ...clip.notes.map(noteBox)];
+        if (boxes.length > 0) {
+            dx = snap(at.x - (Math.min(...boxes.map((b) => b.minX)) + Math.max(...boxes.map((b) => b.maxX))) / 2);
+            dy = snap(at.y - (Math.min(...boxes.map((b) => b.minY)) + Math.max(...boxes.map((b) => b.maxY))) / 2);
+        }
+    } else {
+        const taken = diagram.nodes.map(footprint);
+        const fitsAt = (d: number) => clip.nodes.every((node) => !taken.some((box) => overlaps(footprint({ ...node, x: node.x + d, y: node.y + d }), box)));
+        let d = 2 * GRID;
+        while (d < 100 * GRID && !fitsAt(d)) d += 2 * GRID;
+        dx = dy = d;
+    }
     const ids = new Map(clip.nodes.map((node) => [node.id, newId("n")]));
-    const nodes = clip.nodes.map((node) => ({ ...node, id: ids.get(node.id)!, x: node.x + d, y: node.y + d }));
-    const links = clip.links.map((link) => ({ ...link, id: newId("l"), from: ids.get(link.from)!, to: ids.get(link.to)!, route: link.route?.map((value) => value + d) ?? null }));
-    const notes = clip.notes.map((note) => ({ ...note, id: newId("t"), x: note.x + d, y: note.y + d }));
+    const nodes = clip.nodes.map((node) => ({ ...node, id: ids.get(node.id)!, x: node.x + dx, y: node.y + dy }));
+    // A route is the y of a segment across, then the x of one down, and so on
+    const links = clip.links.map((link) => ({ ...link, id: newId("l"), from: ids.get(link.from)!, to: ids.get(link.to)!, route: link.route?.map((value, i) => value + (i % 2 === 0 ? dy : dx)) ?? null }));
+    const notes = clip.notes.map((note) => ({ ...note, id: newId("t"), x: note.x + dx, y: note.y + dy }));
     return {
         diagram: { ...diagram, nodes: [...diagram.nodes, ...nodes], links: [...diagram.links, ...links], notes: [...diagram.notes, ...notes] },
         ids: [...nodes, ...notes].map((item) => item.id),
