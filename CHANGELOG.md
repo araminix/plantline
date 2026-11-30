@@ -10,6 +10,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
   the example, and a name. With a diagram open it says the diagram is replaced, offers Save, and Undo brings the old
   one back.
 - Each language has its flag in the language list.
+- On a phone the map's legend is one row of its colours until it is tapped open, and stays as it was left.
 - Several selected elements show the properties they share (status, manufacturer, model and the electrical fields
   all of them have): a value typed there is set on every one as one undo step, and a field whose values differ
   says "Mixed".

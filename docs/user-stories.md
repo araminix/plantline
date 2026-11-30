@@ -242,7 +242,8 @@ patterns. The 20 most recently used drawings are remembered; nothing leaves the 
 times the module power; the module power is read from the module blocks' names ("590W") when they agree, and I can
 change it. When the drawing has no module blocks, I give the modules per table instead, times the tables counted.
 
-**US-37a Find and inspect objects.** A legend on the map gives each counted kind's colour. Pointing at a counted object
+**US-37a Find and inspect objects.** A legend on the map gives each counted kind's colour. On a phone the legend is one row of
+its colours until tapped open, and stays as it was left. Pointing at a counted object
 (a tap on a touch screen, or a click) shows what it is: its kind, its ID (or tag, name or number from its attributes,
 else its block and a number), its block, its layer and its attributes. I search the found objects by ID, kind, block or
 layer (modules only when searched for, since there are thousands) and show one on the map, which zooms to it and

@@ -820,6 +820,34 @@ test("opens a drawing dropped onto the plant layout", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "storage.dxf" })).toBeVisible();
 });
 
+test("shows the legend whole on a desktop; on a phone as one row that opens, and stays as it was left", async ({ page }) => {
+    await start(page, "Wind farm");
+    await page.getByRole("tab", { name: "Plant layout" }).click();
+    await page.locator(".sample-card[aria-current]").click();
+    const legend = page.getByRole("list", { name: "Legend" });
+    await expect(legend).toBeVisible({ timeout: 60_000 });
+    const turbines = legend.getByText("Wind turbine");
+    if (!isPhone(page)) {
+        await expect(turbines).toBeVisible();
+        await expect(legend.getByRole("button")).toHaveCount(0);
+        return;
+    }
+    const toggle = legend.getByRole("button", { name: "Legend" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(turbines).toBeHidden();
+    const closed = (await legend.boundingBox())!.height;
+    await toggle.click();
+    await expect(turbines).toBeVisible();
+    expect((await legend.boundingBox())!.height).toBeGreaterThan(closed * 2);
+    // Open is kept for the next visit
+    await page.reload();
+    await page.getByRole("tab", { name: "Plant layout" }).click();
+    await page.locator(".sample-card[aria-current]").click();
+    await expect(turbines).toBeVisible({ timeout: 60_000 });
+    await toggle.click();
+    await expect(turbines).toBeHidden();
+});
+
 test("opens the sample of another plant type and switches to that plant type", async ({ page }) => {
     await start(page, "Solar PV");
     await page.getByRole("tab", { name: "Plant layout" }).click();

@@ -1,4 +1,4 @@
-import { ChevronDown, Crosshair, Download, FileText, FileUp, Layers, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Crosshair, Download, FileText, FileUp, Layers, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { useI18n } from "../i18n/i18n";
 import { LAYOUT_RULES, MEASURE, PLANT_ICONS, PLANT_TYPES, type LayoutKind, type LayoutRule, type PlantType } from "../plants";
@@ -7,6 +7,7 @@ import { download } from "../diagram/export";
 import { usePersisted } from "../settings";
 import { IconButton, NumberField, SelectField, Spoken, TextField } from "../ui/controls";
 import { Dialog } from "../ui/Dialog";
+import { useMedia } from "../ui/media";
 import { pageTitle } from "../ui/title";
 import { CadReadError, fitsDevice, readDrawing, type CadError } from "./cad";
 import { drawingBounds, LENGTH_UNITS, METRES_PER_UNIT, type Drawing, type LengthUnit } from "./drawing";
@@ -51,6 +52,9 @@ export function LayoutView({ plant, onPlantChange, hidden }: { plant: PlantType;
     const [assignments, setAssignments] = useState<Assignments>(NO_ASSIGNMENTS);
     const [hiddenLayers, setHiddenLayers] = useState<ReadonlySet<string>>(new Set());
     const [satellite, setSatellite] = usePersisted("plantline.satellite", false, isBoolean);
+    // On a phone the legend covers much of the map: it is one row until opened, and stays as it was left
+    const phone = useMedia("(max-width: 720px)");
+    const [legendOpen, setLegendOpen] = usePersisted("plantline.legend", false, isBoolean);
     const [mapCentre, setMapCentre] = useState({ lat: 0, lon: 0 });
     const [fitNonce, setFitNonce] = useState(0);
     // The module power typed, or null to take it from the module block names (else 550 Wp)
@@ -308,6 +312,8 @@ export function LayoutView({ plant, onPlantChange, hidden }: { plant: PlantType;
         (words ? [object.label, kindName(object.kind), object.block ?? "", object.layer].some((text) => text.toLowerCase().includes(words)) : object.kind !== "pvModule") ? [{ object, index }] : [],
     );
     const baseName = fileName.replace(/\.(dwg|dxf)$/i, "");
+    // What the legend lists: the kinds the drawing has
+    const legend = recognition?.totals.filter((total) => total.count > 0) ?? [];
     const amount = (lengthM: number) => (lengthM >= 1000 ? `${number(lengthM / 1000, 2)} km` : `${number(lengthM, 1)} m`);
     // Where the drawing lies, in a few words, and its size
     const zone = placement?.mode === "crs" ? /\+zone=(\d+)( \+south)?/.exec(placement.proj) : null;
@@ -376,13 +382,28 @@ export function LayoutView({ plant, onPlantChange, hidden }: { plant: PlantType;
                     />
                     {notices}
                     {recognition && (
-                        <ul className="map-legend" aria-label={t("layout.legend")}>
-                            <li className="legend-title" aria-hidden="true">
-                                {t("layout.legend")}
-                            </li>
-                            {recognition.totals
-                                .filter((total) => total.count > 0)
-                                .map((total) => (
+                        <ul className={phone && !legendOpen ? "map-legend closed" : "map-legend"} aria-label={t("layout.legend")}>
+                            {phone ? (
+                                <li className="legend-title">
+                                    <button type="button" aria-expanded={legendOpen} onClick={() => setLegendOpen(!legendOpen)}>
+                                        {t("layout.legend")}
+                                        {!legendOpen && (
+                                            <span className="legend-dots" aria-hidden="true">
+                                                {legend.map((total) => (
+                                                    <span key={total.kind} className="dot" style={{ background: colorOf(total.kind) }} />
+                                                ))}
+                                            </span>
+                                        )}
+                                        {legendOpen ? <ChevronDown className="chevron" size={14} aria-hidden="true" /> : <ChevronUp className="chevron" size={14} aria-hidden="true" />}
+                                    </button>
+                                </li>
+                            ) : (
+                                <li className="legend-title" aria-hidden="true">
+                                    {t("layout.legend")}
+                                </li>
+                            )}
+                            {(!phone || legendOpen) &&
+                                legend.map((total) => (
                                     <li key={total.kind}>
                                         <span className="dot" style={{ background: colorOf(total.kind) }} />
                                         {kindName(total.kind)}

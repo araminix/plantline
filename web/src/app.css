@@ -2562,6 +2562,41 @@ kbd {
     text-transform: uppercase;
 }
 
+/* On a phone the title opens and closes the legend; closed, it shows the colours in a row */
+.map-legend .legend-title button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.map-legend .legend-title .chevron {
+    margin-inline-start: auto;
+}
+
+.map-legend.closed .legend-title {
+    margin-block-end: 0;
+}
+
+.legend-dots {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.legend-dots .dot {
+    margin: 0;
+}
+
 .legend-amount {
     margin-inline-start: auto;
     padding-inline-start: 14px;
