@@ -245,6 +245,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(props, ref
     };
 
     const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+        // Only the main button draws and the middle one pans: the right button is the browser's menu
+        if (event.pointerType === "mouse" && event.button !== 0 && event.button !== 1) return;
         // A field being edited saves to its own element before the selection moves on
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         const point = local(event);

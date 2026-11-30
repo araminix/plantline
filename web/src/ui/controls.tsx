@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { parseNumber } from "./number";
 
 /**
  * A button showing an icon; the label is its tooltip and accessible name. With `text`, a short word follows the icon
@@ -186,8 +187,9 @@ export function TextField(props: { label: string; value: string; onCommit: (valu
 }
 
 /**
- * A number field (empty for none), its unit inside the box, that saves like TextField. It keeps finite numbers: negative ones only when `signed`,
- * whole ones only when `integer`, none above `max`; anything else goes back to the saved value.
+ * A number field (empty for none), its unit inside the box, that saves like TextField. It reads numbers as the reader's
+ * language writes them (see parseNumber) and keeps finite ones: negative ones only when `signed`, whole ones only when
+ * `integer`, none above `max`; anything else goes back to the saved value.
  */
 export function NumberField(props: { label: string; value: number | null; onCommit: (value: number | null) => void; unit?: string | undefined; signed?: boolean; integer?: boolean | undefined; max?: number | undefined }) {
     const { label, value, onCommit, unit, signed = false, integer = false, max } = props;
@@ -195,7 +197,7 @@ export function NumberField(props: { label: string; value: number | null; onComm
     const [draft, setDraft] = useState(shown);
     useEffect(() => setDraft(shown), [shown]);
     const commit = () => {
-        const parsed = draft.trim() === "" ? null : Number(draft.replace(",", "."));
+        const parsed = parseNumber(draft);
         const wrong = parsed !== null && (!Number.isFinite(parsed) || (!signed && parsed < 0) || (integer && !Number.isInteger(parsed)) || (max !== undefined && parsed > max));
         if (wrong) return setDraft(shown);
         if (parsed !== value) onCommit(parsed);

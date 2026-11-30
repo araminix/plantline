@@ -18,6 +18,12 @@ export const commit = <T>(history: History<T>, next: T, base: T = history.presen
 
 export const preview = <T>(history: History<T>, next: T): History<T> => ({ ...history, present: next });
 
+export const rewrite = <T>(history: History<T>, change: (state: T) => T): History<T> => ({
+    past: history.past.map(change),
+    present: change(history.present),
+    future: history.future.map(change),
+});
+
 export function undo<T>(history: History<T>): History<T> {
     const previous = history.past.at(-1);
     if (previous === undefined) return history;
@@ -45,6 +51,8 @@ export function useHistory<T>(initial: () => T) {
         canRedo: history.future.length > 0,
         commit: useCallback((next: T, base?: T) => step((h) => commit(h, next, base)), [step]),
         preview: useCallback((next: T) => setHistory((h) => preview(h, next)), []),
+        /** Changes every state, past and future too, without adding a step: what is set outside the document's history. */
+        rewrite: useCallback((change: (state: T) => T) => setHistory((h) => rewrite(h, change)), []),
         undo: useCallback(() => step(undo), [step]),
         redo: useCallback(() => step(redo), [step]),
         /** A new document: no undo back into the old one. */

@@ -42,7 +42,7 @@ export interface DiagramEditorHandle {
 export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref<DiagramEditorHandle>; plant: PlantType; onPlantChange: (plant: PlantType) => void; hidden: boolean }) {
     const { t, lang, number } = useI18n();
     const history = useHistory(() => restore(plant));
-    const { preview } = history;
+    const { rewrite } = history;
     const diagram = history.state;
     const [selection, setSelection] = useState<Selection>(NONE);
     const [connectFrom, setConnectFrom] = useState<string | null | undefined>(undefined);
@@ -70,10 +70,15 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
     const [notKept, setNotKept] = useState(false);
     useEffect(() => setNotKept(!writeStored(AUTOSAVE_KEY, serializeDiagram(diagram))), [history.version, diagram.plantType]);
 
-    // The plant type is chosen in the header; an undone step never brings an old one back
+    // A plant type chosen in the header is the diagram's, in every step: undoing an edit never brings the old one back.
+    // A diagram of another plant type that comes back (a new or opened diagram undone) brings its plant type with it.
+    const chosenPlant = useRef(plant);
     useEffect(() => {
-        if (diagram.plantType !== plant) preview({ ...diagram, plantType: plant });
-    }, [plant, diagram, preview]);
+        if (plant !== chosenPlant.current) {
+            chosenPlant.current = plant;
+            if (diagram.plantType !== plant) rewrite((state) => (state.plantType === plant ? state : { ...state, plantType: plant }));
+        } else if (diagram.plantType !== plant) onPlantChange(diagram.plantType);
+    }, [plant, diagram.plantType, rewrite, onPlantChange]);
 
     useEffect(() => {
         if (!printing) return;
@@ -104,7 +109,7 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
         setSelection({ nodes, link: null });
     };
     const paste = (clip: Clip | null) => {
-        if (!clip || clip.nodes.length === 0) return;
+        if (!clip || (clip.nodes.length === 0 && clip.notes.length === 0)) return;
         const pasted = pasteItems(diagram, clip);
         change(pasted.diagram, pasted.ids);
     };
@@ -140,7 +145,8 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
         if (!file) return;
         const result = file.size > MAX_FILE_BYTES ? ({ ok: false, error: "tooLarge" } as const) : parseDiagram(await file.text());
         if (!result.ok) return setNotice(t(result.error === "tooLarge" ? "file.tooLarge" : "file.invalid"));
-        history.reset(result.diagram);
+        // One step, like a new diagram: undo brings the diagram it replaced back
+        history.commit(result.diagram);
         onPlantChange(result.diagram.plantType);
         setSelection(NONE);
         setNotice(null);
@@ -160,7 +166,9 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
     useEffect(() => {
         if (hidden) return;
         const onKey = (event: KeyboardEvent) => {
-            if (isTyping(event.target) || shortcuts || creating) return;
+            // A key a menu or list already used, or pressed inside a menu or dialog, is not a shortcut
+            const elsewhere = event.target instanceof Element && event.target.closest("[role=menu], [role=dialog]") !== null;
+            if (event.defaultPrevented || elsewhere || isTyping(event.target) || shortcuts || creating) return;
             const command = event.ctrlKey || event.metaKey;
             const key = event.key.toLowerCase();
             // With nothing selected, the keys act on the element or note the keyboard is on
@@ -177,7 +185,7 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
             else if (view === "selection") canvas.current?.zoomToItems(current.nodes);
             else if (view === "actual") canvas.current?.zoomTo(1);
             else if (key === "delete" || key === "backspace") remove(current);
-            else if (command && key === "a") setSelection({ nodes: diagram.nodes.map((node) => node.id), link: null });
+            else if (command && key === "a") setSelection({ nodes: [...diagram.nodes, ...diagram.notes].map((item) => item.id), link: null });
             else if (command && key === "c" && any) clipboard.current = copyItems(diagram, ids);
             else if (command && key === "x" && any) {
                 clipboard.current = copyItems(diagram, ids);

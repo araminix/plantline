@@ -17,6 +17,7 @@ const choose = (list: string, option: string) => {
     fireEvent.click(screen.getByRole("option", { name: option }));
 };
 const keptNodes = (): { label: string; kind: string }[] => JSON.parse(JSON.parse(localStorage.getItem("plantline.diagram")!)).diagram.nodes;
+const kept = (): { plantType: string; nodes: { x: number; y: number }[]; notes: unknown[] } => JSON.parse(JSON.parse(localStorage.getItem("plantline.diagram")!)).diagram;
 const plantShown = () => screen.getByRole("combobox", { name: "Plant type" }).querySelector(".select-value")!.textContent;
 const diagramWrites = (setItem: { mock: { calls: unknown[][] } }) => setItem.mock.calls.filter(([key]) => key === "plantline.diagram").length;
 
@@ -142,6 +143,84 @@ describe("the app", () => {
         expect(keptNodes().some((node) => node.kind === "windTurbine")).toBe(true);
         fireEvent.click(screen.getByRole("button", { name: "Undo" }));
         expect(container.querySelectorAll("[data-node]")).toHaveLength(1);
+        // The old diagram comes back as what it was, not as a wind farm
+        expect(plantShown()).toBe("Substation");
+        expect(kept().plantType).toBe("substation");
+    });
+
+    it("opens a file as one step: undo brings the diagram it replaced back, with its plant type", async () => {
+        localStorage.setItem("plantline.plant", '"substation"');
+        const { container } = renderApp();
+        fireEvent.click(palette().getByRole("button", { name: "Transformer" }));
+        const file = JSON.stringify({ format: "plantline", version: 3, diagram: { plantType: "wind", name: "Ridge", nodes: [], links: [], notes: [] } });
+        fireEvent.change(container.querySelector('input[type=file][accept*="json"]')!, { target: { files: [new File([file], "ridge.plantline.json", { type: "application/json" })] } });
+        await waitFor(() => expect(plantShown()).toBe("Wind farm"));
+        expect(container.querySelectorAll("[data-node]")).toHaveLength(0);
+        fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+        expect(container.querySelectorAll("[data-node]")).toHaveLength(1);
+        expect(plantShown()).toBe("Substation");
+    });
+
+    it("keeps a plant type chosen in the header through undo", () => {
+        localStorage.setItem("plantline.plant", '"substation"');
+        renderApp();
+        fireEvent.click(palette().getByRole("button", { name: "Transformer" }));
+        choose("Plant type", "Hydropower");
+        fireEvent.click(palette().getByRole("button", { name: "Generator" }));
+        fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+        fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+        expect(plantShown()).toBe("Hydropower");
+        expect(kept().plantType).toBe("hydro");
+    });
+
+    it("duplicates, copies and selects texts and areas like elements", () => {
+        localStorage.setItem("plantline.plant", '"substation"');
+        renderApp();
+        fireEvent.click(palette().getByRole("button", { name: "Transformer" }));
+        fireEvent.click(screen.getByRole("button", { name: "Add a text" }));
+        fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
+        expect(kept().notes).toHaveLength(2);
+        fireEvent.keyDown(window, { key: "d", ctrlKey: true });
+        expect(kept().notes).toHaveLength(3);
+        fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+        fireEvent.keyDown(window, { key: "v", ctrlKey: true });
+        expect(kept().notes).toHaveLength(4);
+        // Everything is selected, notes too
+        fireEvent.keyDown(window, { key: "a", ctrlKey: true });
+        fireEvent.keyDown(window, { key: "Delete" });
+        expect(kept()).toMatchObject({ nodes: [], notes: [] });
+    });
+
+    it("leaves the selection alone while a menu takes the keys", () => {
+        localStorage.setItem("plantline.plant", '"substation"');
+        renderApp();
+        fireEvent.click(palette().getByRole("button", { name: "Transformer" }));
+        const { x, y } = kept().nodes[0]!;
+        fireEvent.click(screen.getByRole("button", { name: "File" }));
+        fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+        fireEvent.keyDown(document.activeElement!, { key: "Delete" });
+        fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        expect(kept().nodes[0]).toMatchObject({ x, y });
+        // Still selected: the arrow now moves it
+        fireEvent.keyDown(window, { key: "ArrowDown" });
+        expect(kept().nodes[0]).toMatchObject({ x, y: y + 20 });
+    });
+
+    it("does not drag with the right mouse button", () => {
+        localStorage.setItem("plantline.plant", '"substation"');
+        const { container } = renderApp();
+        fireEvent.click(palette().getByRole("button", { name: "Transformer" }));
+        const { x, y } = kept().nodes[0]!;
+        const svg = container.querySelector("svg.canvas")!;
+        const drag = (button: number) => {
+            fireEvent.pointerDown(container.querySelector("[data-node]")!, { pointerId: 1, pointerType: "mouse", button, clientX: 100, clientY: 100 });
+            fireEvent.pointerMove(svg, { pointerId: 1, pointerType: "mouse", clientX: 200, clientY: 100 });
+            fireEvent.pointerUp(svg, { pointerId: 1, pointerType: "mouse", button, clientX: 200, clientY: 100 });
+        };
+        drag(2);
+        expect(kept().nodes[0]).toMatchObject({ x, y });
+        drag(0);
+        expect(kept().nodes[0]).toMatchObject({ x: x + 100, y });
     });
 
     it("leaves the diagram as it is when the new diagram is cancelled", () => {

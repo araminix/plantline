@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { commit, preview, redo, undo, useHistory, type History } from "./history";
+import { commit, preview, redo, rewrite, undo, useHistory, type History } from "./history";
 
 const start: History<number> = { past: [], present: 0, future: [] };
 
@@ -12,6 +12,11 @@ describe("undo history", () => {
         expect(commit(undo(two), 5).future).toEqual([]);
         expect(undo(start)).toBe(start);
         expect(redo(start)).toBe(start);
+    });
+
+    it("rewrites every state, past and future, without adding a step", () => {
+        const middle = undo(commit(commit(start, 1), 2));
+        expect(rewrite(middle, (n) => n + 10)).toEqual({ past: [10], present: 11, future: [12] });
     });
 
     it("makes a drag one step: previews are not steps, the commit returns to the state before the drag", () => {

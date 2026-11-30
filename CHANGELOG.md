@@ -18,6 +18,16 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
   right to left in Arabic and Persian, and kept within the screen. Arrow keys, typing a name, Enter and Escape work
   as before.
 - The warning before reading a drawing too large for the device is the app's own dialog, not the browser's.
+- Opening a diagram file is one step: Undo brings back the diagram it replaced.
+
+### Fixed
+
+- Texts and areas can be duplicated, copied and pasted, and Select all selects them too.
+- Number fields read Persian, Arabic and Hindi digits and grouped thousands ("۳۴٫۵", "1.234,5") instead of
+  dropping them.
+- Arrow keys, Delete and Escape pressed in an open menu no longer move, delete or deselect the selected elements.
+- Undoing a new diagram of another plant type brings the old diagram back with its own plant type.
+- The right mouse button no longer drags elements or selects areas.
 
 ## 0.7.0
 
