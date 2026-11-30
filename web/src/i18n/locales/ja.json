@@ -135,6 +135,9 @@
     "link.straight": "直線",
     "link.autoRoute": "自動配線",
     "link.hint": "線分をドラッグすると移動し、端の線分をドラッグすると折れ点が追加されます。線分をダブルクリックすると削除されます。",
+    "inspector.shared": "共通のプロパティ",
+    "inspector.sharedHint": "ここに入力した値は選択したすべての要素に設定されます。空欄の場合は各要素をそのままにします。",
+    "inspector.mixed": "混在",
     "inspector.selected": {
         "other": "{{count}} 個の要素を選択中"
     },

@@ -135,6 +135,9 @@
     "link.straight": "直线",
     "link.autoRoute": "自动布线",
     "link.hint": "拖动线段可移动它，拖动端部线段可添加折点。双击线段可将其删除。",
+    "inspector.shared": "共同属性",
+    "inspector.sharedHint": "在此输入的值将应用于所有选中的元素。空白字段保持各元素原样。",
+    "inspector.mixed": "多个值",
     "inspector.selected": {
         "other": "已选择 {{count}} 个元件"
     },

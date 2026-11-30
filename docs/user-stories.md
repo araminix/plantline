@@ -139,6 +139,11 @@ goes back to the saved value. A field is saved when I leave it or press Enter, a
 element I typed it for, even when I click another element next. The drawing shows each element's voltages and main
 ratings under its name; planned equipment is drawn dashed and equipment out of service faded, in exports too.
 
+**US-13b Describe several at once.** With several elements selected, the properties panel shows the fields all of
+them have: status, manufacturer, model and the electrical fields their kinds share. A field shows the value they
+have in common, or says “Mixed” where they differ. A value I type is set on every selected element as one undo
+step; a mixed field left empty changes nothing; emptying a common value removes it from all.
+
 **US-13a Describe lines.** A selected line has its kind (cable, overhead line, busduct), status, voltage, length,
 conductor or cable type, cross-section, circuits, rated current and notes.
 

@@ -230,8 +230,8 @@ export function Popover({ label, icon, children }: { label: string; icon: ReactN
 }
 
 /** A text field that saves when it loses focus or on Enter (several lines: on leaving), so typing is one undo step. */
-export function TextField(props: { label: string; value: string; onCommit: (value: string) => void; maxLength?: number; multiline?: boolean; hideLabel?: boolean }) {
-    const { label, value, onCommit, maxLength = 200, multiline = false, hideLabel = false } = props;
+export function TextField(props: { label: string; value: string; onCommit: (value: string) => void; maxLength?: number; multiline?: boolean; hideLabel?: boolean; placeholder?: string | undefined }) {
+    const { label, value, onCommit, maxLength = 200, multiline = false, hideLabel = false, placeholder } = props;
     const [draft, setDraft] = useState(value);
     useEffect(() => setDraft(value), [value]);
     const commit = () => draft !== value && onCommit(draft);
@@ -239,9 +239,9 @@ export function TextField(props: { label: string; value: string; onCommit: (valu
         <label className="field">
             <span className={hideLabel ? "sr-only" : undefined}>{label}</span>
             {multiline ? (
-                <textarea dir="auto" rows={4} value={draft} maxLength={maxLength} onChange={(event) => setDraft(event.target.value)} onBlur={commit} />
+                <textarea dir="auto" rows={4} value={draft} placeholder={placeholder} maxLength={maxLength} onChange={(event) => setDraft(event.target.value)} onBlur={commit} />
             ) : (
-                <input dir="auto" value={draft} maxLength={maxLength} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && commit()} />
+                <input dir="auto" value={draft} placeholder={placeholder} maxLength={maxLength} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && commit()} />
             )}
         </label>
     );
@@ -252,8 +252,8 @@ export function TextField(props: { label: string; value: string; onCommit: (valu
  * language writes them (see parseNumber) and keeps finite ones: negative ones only when `signed`, whole ones only when
  * `integer`, none above `max`; anything else goes back to the saved value.
  */
-export function NumberField(props: { label: string; value: number | null; onCommit: (value: number | null) => void; unit?: string | undefined; signed?: boolean; integer?: boolean | undefined; max?: number | undefined }) {
-    const { label, value, onCommit, unit, signed = false, integer = false, max } = props;
+export function NumberField(props: { label: string; value: number | null; onCommit: (value: number | null) => void; unit?: string | undefined; signed?: boolean; integer?: boolean | undefined; max?: number | undefined; placeholder?: string | undefined }) {
+    const { label, value, onCommit, unit, signed = false, integer = false, max, placeholder } = props;
     const shown = value === null ? "" : String(value);
     const [draft, setDraft] = useState(shown);
     useEffect(() => setDraft(shown), [shown]);
@@ -263,7 +263,7 @@ export function NumberField(props: { label: string; value: number | null; onComm
         if (wrong) return setDraft(shown);
         if (parsed !== value) onCommit(parsed);
     };
-    const input = <input inputMode={integer ? "numeric" : "decimal"} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && commit()} />;
+    const input = <input inputMode={integer ? "numeric" : "decimal"} value={draft} placeholder={placeholder} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && commit()} />;
     return (
         <label className="field">
             <span>{label}</span>

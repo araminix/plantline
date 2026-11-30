@@ -136,6 +136,9 @@
     "link.straight": "Düz çizgi",
     "link.autoRoute": "Otomatik yönlendir",
     "link.hint": "Taşımak için bir parçayı, kırılma eklemek için uçtaki parçayı sürükleyin. Kaldırmak için bir parçaya çift tıklayın.",
+    "inspector.shared": "Ortak özellikler",
+    "inspector.sharedHint": "Buraya yazılan değer seçili tüm elemanlara uygulanır. Boş alan her birini olduğu gibi bırakır.",
+    "inspector.mixed": "Farklı",
     "inspector.selected": {
         "one": "{{count}} eleman seçildi",
         "other": "{{count}} eleman seçildi"

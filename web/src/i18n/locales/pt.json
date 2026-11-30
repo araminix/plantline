@@ -136,6 +136,9 @@
     "link.straight": "Linha reta",
     "link.autoRoute": "Traçado automático",
     "link.hint": "Arraste um trecho para movê-lo, ou um trecho da ponta para adicionar uma dobra. Clique duas vezes em um trecho para removê-lo.",
+    "inspector.shared": "Propriedades comuns",
+    "inspector.sharedHint": "Um valor digitado aqui é aplicado a todos os elementos selecionados. Um campo vazio deixa cada um como está.",
+    "inspector.mixed": "Vários",
     "inspector.selected": {
         "one": "{{count}} elemento selecionado",
         "other": "{{count}} elementos selecionados"

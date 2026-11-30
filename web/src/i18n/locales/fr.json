@@ -136,6 +136,9 @@
     "link.straight": "Ligne droite",
     "link.autoRoute": "Tracé automatique",
     "link.hint": "Faites glisser un segment pour le déplacer, ou un segment d’extrémité pour ajouter un coude. Double-cliquez sur un segment pour le supprimer.",
+    "inspector.shared": "Propriétés communes",
+    "inspector.sharedHint": "Une valeur saisie ici s’applique à tous les éléments sélectionnés. Un champ vide laisse chacun tel quel.",
+    "inspector.mixed": "Différents",
     "inspector.selected": {
         "one": "{{count}} élément sélectionné",
         "other": "{{count}} éléments sélectionnés"

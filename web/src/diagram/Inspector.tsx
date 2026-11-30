@@ -172,6 +172,14 @@ export function Inspector(props: Props) {
     }
 
     if (selection.nodes.length > 1) {
+        // The fields every selected element has, each with the value they share (none where they differ)
+        const [first, ...others] = nodes;
+        const shared = first && others.length > 0 ? [...COMMON, ...ELECTRICAL[first.kind].filter((id) => others.every((node) => ELECTRICAL[node.kind].includes(id)))] : [];
+        const differs = (id: FieldId) => others.some((node) => node.props[id] !== first!.props[id]);
+        const common: Properties = Object.fromEntries(shared.filter((id) => !differs(id) && first!.props[id] !== undefined).map((id) => [id, first!.props[id]!]));
+        const chosen = new Set(nodes.map((node) => node.id));
+        const setAll = (id: FieldId, value: string | number | null) =>
+            onChange({ ...diagram, nodes: diagram.nodes.map((node) => (chosen.has(node.id) ? { ...node, props: withField(node.props, id, value) } : node)) });
         return (
             <div className="inspector">
                 <Head icon={<Boxes size={24} />} title={t("inspector.selected", { count: selection.nodes.length })} />
@@ -195,6 +203,17 @@ export function Inspector(props: Props) {
                         </IconButton>
                     </div>
                 </section>
+                {shared.length > 0 && (
+                    <section className="card" aria-label={t("inspector.shared")}>
+                        <h3>{t("inspector.shared")}</h3>
+                        <p className="hint">{t("inspector.sharedHint")}</p>
+                        <div className="fields">
+                            {shared.map((id) => (
+                                <PropertyField key={id} id={id} props={common} mixed={differs(id)} onChange={(next) => setAll(id, next[id] ?? null)} />
+                            ))}
+                        </div>
+                    </section>
+                )}
             </div>
         );
     }
@@ -278,21 +297,25 @@ function Fields({ fields, props, onChange }: { fields: readonly FieldId[]; props
 
 /**
  * One property: a number with its unit, a text, or a choice (the status as a segmented control, pressed again to
- * clear it); notes take several lines, under their own heading.
+ * clear it); notes take several lines, under their own heading. For several elements at once, `mixed` says their
+ * values differ: the field is empty and says so, until a value is given to all of them.
  */
-function PropertyField({ id, props, onChange }: { id: FieldId; props: Properties; onChange: (props: Properties) => void }) {
+function PropertyField({ id, props, onChange, mixed = false }: { id: FieldId; props: Properties; onChange: (props: Properties) => void; mixed?: boolean }) {
     const { t } = useI18n();
     const labelId = useId();
     const spec: Spec = FIELDS[id];
     const value = props[id];
     const set = (next: string | number | null) => onChange(withField(props, id, next));
-    if (spec.type === "number") return <NumberField label={t(spec.label)} unit={spec.unit} integer={spec.integer} max={spec.max} value={typeof value === "number" ? value : null} onCommit={set} />;
-    if (spec.type === "text") return <TextField label={t(spec.label)} value={typeof value === "string" ? value : ""} maxLength={spec.max} multiline={id === "notes"} hideLabel={id === "notes"} onCommit={set} />;
+    if (spec.type === "number") return <NumberField label={t(spec.label)} unit={spec.unit} integer={spec.integer} max={spec.max} value={typeof value === "number" ? value : null} placeholder={mixed ? t("inspector.mixed") : undefined} onCommit={set} />;
+    if (spec.type === "text") return <TextField label={t(spec.label)} value={typeof value === "string" ? value : ""} maxLength={spec.max} multiline={id === "notes"} hideLabel={id === "notes"} placeholder={mixed ? t("inspector.mixed") : undefined} onCommit={set} />;
     const label = (choice: string) => t(`${id === "status" ? "status" : "lineKind"}.${choice}` as MessageKey);
     if (id === "status") {
         return (
             <div className="field wide">
-                <span id={labelId}>{t(spec.label)}</span>
+                <span id={labelId}>
+                    {t(spec.label)}
+                    {mixed && <small className="mixed"> · {t("inspector.mixed")}</small>}
+                </span>
                 <div className="segmented" role="radiogroup" aria-labelledby={labelId}>
                     {spec.choices.map((choice) => (
                         <button key={choice} type="button" role="radio" aria-checked={value === choice} onClick={() => set(value === choice ? "" : choice)}>

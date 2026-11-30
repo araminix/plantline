@@ -136,6 +136,9 @@
     "link.straight": "Línea recta",
     "link.autoRoute": "Trazado automático",
     "link.hint": "Arrastre un tramo para moverlo, o un tramo de un extremo para añadir un codo. Haga doble clic en un tramo para quitarlo.",
+    "inspector.shared": "Propiedades comunes",
+    "inspector.sharedHint": "Un valor escrito aquí se aplica a todos los elementos seleccionados. Un campo vacío deja cada uno como está.",
+    "inspector.mixed": "Varios",
     "inspector.selected": {
         "one": "{{count}} elemento seleccionado",
         "other": "{{count}} elementos seleccionados"

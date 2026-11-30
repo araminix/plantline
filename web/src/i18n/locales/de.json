@@ -136,6 +136,9 @@
     "link.straight": "Gerade Linie",
     "link.autoRoute": "Automatisch führen",
     "link.hint": "Ziehen Sie ein Segment, um es zu verschieben, oder ein Endsegment, um einen Knick hinzuzufügen. Doppelklicken Sie auf ein Segment, um es zu entfernen.",
+    "inspector.shared": "Gemeinsame Eigenschaften",
+    "inspector.sharedHint": "Ein hier eingegebener Wert gilt für alle ausgewählten Elemente. Ein leeres Feld lässt jedes, wie es ist.",
+    "inspector.mixed": "Verschieden",
     "inspector.selected": {
         "one": "{{count}} Element ausgewählt",
         "other": "{{count}} Elemente ausgewählt"

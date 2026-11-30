@@ -136,6 +136,9 @@
     "link.straight": "Linea retta",
     "link.autoRoute": "Percorso automatico",
     "link.hint": "Trascina un tratto per spostarlo, o un tratto all’estremità per aggiungere una piega. Fai doppio clic su un tratto per rimuoverlo.",
+    "inspector.shared": "Proprietà comuni",
+    "inspector.sharedHint": "Un valore inserito qui vale per tutti gli elementi selezionati. Un campo vuoto lascia ciascuno com’è.",
+    "inspector.mixed": "Diversi",
     "inspector.selected": {
         "one": "{{count}} elemento selezionato",
         "other": "{{count}} elementi selezionati"
