@@ -7,6 +7,7 @@ import { download } from "../diagram/export";
 import { usePersisted } from "../settings";
 import { IconButton, NumberField, SelectField, Spoken, TextField } from "../ui/controls";
 import { Dialog } from "../ui/Dialog";
+import { pageTitle } from "../ui/title";
 import { CadReadError, fitsDevice, readDrawing, type CadError } from "./cad";
 import { drawingBounds, LENGTH_UNITS, METRES_PER_UNIT, type Drawing, type LengthUnit } from "./drawing";
 import { toCsv, toGeoJson } from "./exports";
@@ -113,6 +114,11 @@ export function LayoutView({ plant, onPlantChange, hidden }: { plant: PlantType;
     useEffect(() => {
         if (drawing && memoryKey) remember(memoryKey, { unit, placement, rules: ruleEdits, assignments, hidden: [...hiddenLayers], moduleWp: solar.moduleWp, modulesPerTable: solar.modulesPerTable });
     }, [drawing, memoryKey, unit, placement, ruleEdits, assignments, hiddenLayers, solar]);
+
+    // The browser tab is named after the drawing while it shows
+    useEffect(() => {
+        if (!hidden) document.title = pageTitle(drawing ? fileName : "");
+    }, [hidden, drawing, fileName]);
 
     useEffect(() => {
         if (status !== "loading") return;

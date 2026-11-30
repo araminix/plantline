@@ -6,6 +6,7 @@ import { readStored, writeStored } from "../settings";
 import { IconButton, Menu, Spoken, type MenuItem } from "../ui/controls";
 import { isTyping } from "../ui/keys";
 import { Logo } from "../ui/Logo";
+import { pageTitle } from "../ui/title";
 import { arrange } from "./arrange";
 import { Canvas, type CanvasHandle, type Selection } from "./Canvas";
 import { checkDiagram } from "./checks";
@@ -79,6 +80,11 @@ export function DiagramEditor({ ref, plant, onPlantChange, hidden }: { ref?: Ref
             if (diagram.plantType !== plant) rewrite((state) => (state.plantType === plant ? state : { ...state, plantType: plant }));
         } else if (diagram.plantType !== plant) onPlantChange(diagram.plantType);
     }, [plant, diagram.plantType, rewrite, onPlantChange]);
+
+    // The browser tab is named after the diagram while it shows
+    useEffect(() => {
+        if (!hidden) document.title = pageTitle(diagram.name);
+    }, [hidden, diagram.name]);
 
     useEffect(() => {
         if (!printing) return;

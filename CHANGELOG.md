@@ -10,6 +10,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
   the example, and a name. With a diagram open it says the diagram is replaced, offers Save, and Undo brings the old
   one back.
 - Each language has its flag in the language list.
+- The browser tab is named after the diagram, or the drawing on the map ("Field A · plantline").
 - A check for groups of connected elements with no path to a grid connection; clicking it selects the group.
 
 ### Changed

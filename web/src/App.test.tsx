@@ -59,6 +59,18 @@ describe("the app", () => {
         expect(container.querySelectorAll("[data-node]")).toHaveLength(0);
     });
 
+    it("names the browser tab after the diagram", () => {
+        localStorage.setItem("plantline.plant", '"substation"');
+        renderApp();
+        expect(document.title).toBe("plantline");
+        const name = screen.getByRole("textbox", { name: "Name" });
+        fireEvent.change(name, { target: { value: " Field A " } });
+        fireEvent.blur(name);
+        expect(document.title).toBe("Field A · plantline");
+        fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+        expect(document.title).toBe("plantline");
+    });
+
     it("keeps the diagram in the browser between visits", () => {
         localStorage.setItem("plantline.plant", '"hydro"');
         const first = renderApp();
