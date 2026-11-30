@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}}: aynı referans tanımı.",
     "issue.inverterSides": "{{name}}: DC ve AC tarafları karışmış (DC tarafı üst uç, AC tarafı alt uç).",
     "issue.moduleCount": "{{name}}: modül sayısı string sayısı × string başına modül değil.",
+    "issue.noGridPath": "Şebeke bağlantısına giden yol yok: {{elements}}.",
     "layout.open": "Çizim aç",
     "layout.sample": "Örnek deneyin: {{plant}}",
     "layout.loading": "Çizim okunuyor…",

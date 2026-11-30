@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}}: एक ही संदर्भ पदनाम।",
     "issue.inverterSides": "{{name}}: डीसी और एसी पक्ष उलट गए हैं (ऊपरी लीड डीसी पक्ष है, निचली एसी पक्ष)।",
     "issue.moduleCount": "{{name}}: मॉड्यूल की संख्या स्ट्रिंग × प्रति स्ट्रिंग मॉड्यूल के बराबर नहीं है।",
+    "issue.noGridPath": "ग्रिड कनेक्शन तक कोई मार्ग नहीं: {{elements}}।",
     "layout.open": "ड्रॉइंग खोलें",
     "layout.sample": "उदाहरण आज़माएँ: {{plant}}",
     "layout.loading": "ड्रॉइंग पढ़ी जा रही है…",

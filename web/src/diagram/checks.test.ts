@@ -30,6 +30,23 @@ describe("diagram checks", () => {
         ]);
     });
 
+    it("reports each group of connected elements with no path to a grid connection, once", () => {
+        const { diagram, ids } = build("gridConnection", "breaker", "inverter", "pvArray", "battery", "load", "fuse");
+        const [grid, breaker, inverter, array, battery, load] = ids as [string, string, string, string, string, string];
+        const link = (d: Diagram, a: string, b: string) => connect(d, a, b)!;
+        const d = link(link(link(diagram, grid, breaker), array, inverter), battery, load);
+        expect(checkDiagram(d)).toEqual([
+            { code: "unconnected", nodeIds: [ids[6]] },
+            { code: "noGridPath", nodeIds: [inverter, array] },
+            { code: "noGridPath", nodeIds: [battery, load] },
+        ]);
+        // Joined to the grid's side, however far, a group is no longer one
+        expect(checkDiagram(link(d, breaker, array)).filter((issue) => issue.code === "noGridPath")).toEqual([{ code: "noGridPath", nodeIds: [battery, load] }]);
+        // Without any grid connection, only that is reported
+        const { diagram: none, ids: two } = build("inverter", "pvArray");
+        expect(checkDiagram(link(none, two[0]!, two[1]!))).toEqual([{ code: "noGrid", nodeIds: [] }]);
+    });
+
     it("reports different voltages on a line", () => {
         const { diagram, ids } = build("gridConnection", "busbar");
         const [grid, bus] = ids as [string, string];

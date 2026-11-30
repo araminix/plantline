@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}}: a mesma designação de referência.",
     "issue.inverterSides": "{{name}}: os lados CC e CA estão trocados (o lado CC é o terminal de cima, o CA o de baixo).",
     "issue.moduleCount": "{{name}}: o número de módulos não é strings × módulos por string.",
+    "issue.noGridPath": "Sem caminho até a conexão com a rede: {{elements}}.",
     "layout.open": "Abrir um desenho",
     "layout.sample": "Experimentar um exemplo: {{plant}}",
     "layout.loading": "Lendo o desenho…",

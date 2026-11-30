@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}}: stessa designazione di riferimento.",
     "issue.inverterSides": "{{name}}: i lati CC e CA sono invertiti (il lato CC è il morsetto in alto, il lato CA quello in basso).",
     "issue.moduleCount": "{{name}}: il numero di moduli non è stringhe × moduli per stringa.",
+    "issue.noGridPath": "Nessun percorso verso la connessione alla rete: {{elements}}.",
     "layout.open": "Apri un disegno",
     "layout.sample": "Prova un esempio: {{plant}}",
     "layout.loading": "Lettura del disegno…",

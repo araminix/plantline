@@ -253,7 +253,7 @@ export function Inspector(props: Props) {
                             <li key={index}>
                                 <button type="button" disabled={issue.nodeIds.length === 0} onClick={() => onSelect({ nodes: issue.nodeIds, link: null })}>
                                     <TriangleAlert size={18} aria-hidden="true" />
-                                    <span>{t(`issue.${issue.code}`, { name: issue.nodeIds.map((id) => nameOf(byId.get(id))).join(" – ") })}</span>
+                                    <span>{issue.code === "noGridPath" ? t("issue.noGridPath", { elements: t("count.elements", { count: issue.nodeIds.length }) }) : t(`issue.${issue.code}`, { name: issue.nodeIds.map((id) => nameOf(byId.get(id))).join(" – ") })}</span>
                                     {issue.nodeIds.length > 0 && <ChevronRight className="chevron" size={16} aria-hidden="true" />}
                                 </button>
                             </li>

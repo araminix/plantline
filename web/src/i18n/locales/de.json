@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}}: dasselbe Referenzkennzeichen.",
     "issue.inverterSides": "{{name}}: DC- und AC-Seite sind vertauscht (die DC-Seite ist der obere Anschluss, die AC-Seite der untere).",
     "issue.moduleCount": "{{name}}: die Modulanzahl ist nicht Strings × Module pro String.",
+    "issue.noGridPath": "Kein Weg zum Netzanschluss: {{elements}}.",
     "layout.open": "Zeichnung öffnen",
     "layout.sample": "Beispiel ausprobieren: {{plant}}",
     "layout.loading": "Zeichnung wird gelesen…",

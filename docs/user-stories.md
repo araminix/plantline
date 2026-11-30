@@ -147,7 +147,7 @@ below the one it hangs from, separate groups side by side, busbars long enough f
 fits the result.
 
 **US-17 Check the diagram.** With nothing selected, the properties panel lists the problems, each selecting the
-elements concerned: no grid connection, an unconnected element, different voltages on one line, a reference
+elements concerned: no grid connection, an unconnected element, a group of connected elements with no path to a grid connection, different voltages on one line, a reference
 designation used twice, an inverter with DC and AC sides mixed up, a PV array whose modules are not strings × modules
 per string. Voltages are compared where the line meets each element: a transformer's top lead is its HV side and its
 bottom lead its LV side; an inverter's bottom lead is its AC side and its top lead its DC side, where PV arrays,

@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}}: the same reference designation.",
     "issue.inverterSides": "{{name}}: DC and AC sides are mixed up (the DC side is the top lead, the AC side the bottom one).",
     "issue.moduleCount": "{{name}}: the modules are not strings × modules per string.",
+    "issue.noGridPath": "No path to the grid connection: {{elements}}.",
     "layout.open": "Open a drawing",
     "layout.sample": "Try a sample: {{plant}}",
     "layout.loading": "Reading the drawing…",

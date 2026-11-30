@@ -221,6 +221,7 @@
     "issue.duplicateDesignation": "{{name}}: التعيين المرجعي نفسه.",
     "issue.inverterSides": "{{name}}: جانبا التيار المستمر والمتردد معكوسان (جانب التيار المستمر هو الطرف العلوي، والمتردد هو السفلي).",
     "issue.moduleCount": "{{name}}: عدد الألواح لا يساوي عدد السلاسل × الألواح لكل سلسلة.",
+    "issue.noGridPath": "لا مسار إلى نقطة الربط بالشبكة: {{elements}}.",
     "layout.open": "فتح رسم",
     "layout.sample": "جرّب مثالًا: {{plant}}",
     "layout.loading": "جارٍ قراءة الرسم…",

@@ -201,6 +201,7 @@
     "issue.duplicateDesignation": "{{name}}：参照代号重复。",
     "issue.inverterSides": "{{name}}：直流侧与交流侧接反了（上端为直流侧，下端为交流侧）。",
     "issue.moduleCount": "{{name}}：组件数不等于组串数 × 每串组件数。",
+    "issue.noGridPath": "没有通往并网点的路径：{{elements}}。",
     "layout.open": "打开图纸",
     "layout.sample": "试用示例：{{plant}}",
     "layout.loading": "正在读取图纸…",

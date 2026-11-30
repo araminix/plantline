@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}}: شناسه مرجع تکراری.",
     "issue.inverterSides": "{{name}}: سمت DC و AC جابه‌جا وصل شده‌اند (سمت DC سر بالایی و سمت AC سر پایینی است).",
     "issue.moduleCount": "{{name}}: تعداد ماژول‌ها برابر تعداد رشته × ماژول در هر رشته نیست.",
+    "issue.noGridPath": "بدون مسیر به اتصال به شبکه: {{elements}}.",
     "layout.open": "باز کردن نقشه",
     "layout.sample": "امتحان یک نمونه: {{plant}}",
     "layout.loading": "در حال خواندن نقشه…",

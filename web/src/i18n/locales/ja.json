@@ -201,6 +201,7 @@
     "issue.duplicateDesignation": "{{name}}：参照指定が重複しています。",
     "issue.inverterSides": "{{name}}：直流側と交流側が逆です（上の端子が直流側、下が交流側）。",
     "issue.moduleCount": "{{name}}：モジュール数がストリング数 × 1 ストリングあたりのモジュール数と一致しません。",
+    "issue.noGridPath": "系統連系点への経路がありません: {{elements}}。",
     "layout.open": "図面を開く",
     "layout.sample": "サンプルを試す：{{plant}}",
     "layout.loading": "図面を読み込んでいます…",

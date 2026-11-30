@@ -205,6 +205,7 @@
     "issue.duplicateDesignation": "{{name}} : même désignation de référence.",
     "issue.inverterSides": "{{name}} : les côtés CC et CA sont inversés (le côté CC est la borne du haut, le côté CA celle du bas).",
     "issue.moduleCount": "{{name}} : le nombre de modules n’est pas chaînes × modules par chaîne.",
+    "issue.noGridPath": "Aucun chemin vers le raccordement au réseau : {{elements}}.",
     "layout.open": "Ouvrir un plan",
     "layout.sample": "Essayer un exemple : {{plant}}",
     "layout.loading": "Lecture du plan…",

@@ -79,6 +79,7 @@ request ([CI](../.github/workflows/ci.yml)).
 | TC-30 | US-16 | A busbar reaches every feeder below it. | `arrange.test.ts` › lengthens a busbar… |
 | TC-31 | US-17 | No issues for an empty diagram or a good one. | `checks.test.ts` › finds nothing…; e2e › builds… (“No problems found.”) |
 | TC-32 | US-17 | A missing grid connection and unconnected elements are reported. | `checks.test.ts` › reports a missing grid connection… |
+| TC-32a | US-17 | A group of connected elements with no path to a grid connection is reported once, with its elements; not while there is no grid connection. | `checks.test.ts` › reports each group of connected elements… |
 | TC-33 | US-17 | Different voltages on a line are reported, except across a transformer or inverter. | `checks.test.ts` › reports different voltages… |
 | TC-33a | US-17 | A transformer's HV side is compared with what is above it and its LV side with what is below; an inverter with a PV array on its AC side or a transformer on its DC side is reported; PV modules that are not strings × modules per string are reported. | `checks.test.ts` › compares a transformer's HV side…, reports an inverter connected the wrong way round… |
 | TC-34 | US-17 | A reference designation used twice is reported. | `checks.test.ts` › reports a reference designation used twice |

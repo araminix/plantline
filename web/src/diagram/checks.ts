@@ -2,7 +2,7 @@ import type { NodeKind } from "../plants";
 import { linkLeads, type Side } from "./geometry";
 import type { Diagram, DiagramNode } from "./model";
 
-export type IssueCode = "noGrid" | "unconnected" | "voltageMismatch" | "duplicateDesignation" | "inverterSides" | "moduleCount";
+export type IssueCode = "noGrid" | "unconnected" | "voltageMismatch" | "duplicateDesignation" | "inverterSides" | "moduleCount" | "noGridPath";
 
 /** Something to fix before the diagram is shared, with the elements it concerns. */
 export interface Issue {
@@ -42,6 +42,8 @@ export function checkDiagram(diagram: Diagram): Issue[] {
         if (!linked.has(node.id)) issues.push({ code: "unconnected", nodeIds: [node.id] });
     }
 
+    for (const island of islands(diagram, linked)) issues.push({ code: "noGridPath", nodeIds: island });
+
     for (const link of diagram.links) {
         const [a, b] = [byId.get(link.from), byId.get(link.to)];
         if (!a || !b) continue;
@@ -71,4 +73,48 @@ export function checkDiagram(diagram: Diagram): Issue[] {
     }
 
     return issues;
+}
+
+/**
+ * The groups of connected elements that no line joins, however far, to a grid connection: each group once, its
+ * elements in the diagram's order. None while the diagram has no grid connection (that is reported by itself), and
+ * an element with no line at all is not a group (it is reported as unconnected).
+ */
+function islands(diagram: Diagram, linked: ReadonlySet<string>): string[][] {
+    const neighbours = new Map<string, string[]>();
+    for (const link of diagram.links) {
+        for (const [a, b] of [
+            [link.from, link.to],
+            [link.to, link.from],
+        ] as const) {
+            if (!neighbours.has(a)) neighbours.set(a, []);
+            neighbours.get(a)!.push(b);
+        }
+    }
+    const seen = new Set<string>();
+    /** Everything reached from these elements and not seen before. */
+    const reach = (from: string[]) => {
+        const group = new Set<string>();
+        const queue = from.filter((id) => !seen.has(id));
+        for (const id of queue) seen.add(id);
+        for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
+            group.add(id);
+            for (const next of neighbours.get(id) ?? []) {
+                if (seen.has(next)) continue;
+                seen.add(next);
+                queue.push(next);
+            }
+        }
+        return group;
+    };
+    const grids = diagram.nodes.filter((node) => node.kind === "gridConnection").map((node) => node.id);
+    if (grids.length === 0) return [];
+    reach(grids);
+    const found: string[][] = [];
+    for (const node of diagram.nodes) {
+        if (seen.has(node.id) || !linked.has(node.id)) continue;
+        const group = reach([node.id]);
+        found.push(diagram.nodes.filter((candidate) => group.has(candidate.id)).map((candidate) => candidate.id));
+    }
+    return found;
 }

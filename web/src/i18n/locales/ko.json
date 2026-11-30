@@ -201,6 +201,7 @@
     "issue.duplicateDesignation": "{{name}}: 같은 참조 지정입니다.",
     "issue.inverterSides": "{{name}}: DC 측과 AC 측이 바뀌었습니다(위쪽 단자가 DC 측, 아래쪽이 AC 측).",
     "issue.moduleCount": "{{name}}: 모듈 수가 스트링 수 × 스트링당 모듈 수와 다릅니다.",
+    "issue.noGridPath": "계통 연계점까지 경로 없음: {{elements}}.",
     "layout.open": "도면 열기",
     "layout.sample": "예제 사용해 보기: {{plant}}",
     "layout.loading": "도면을 읽는 중…",
