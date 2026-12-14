@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ACadSharp" Version="3.8.35" />
+    <PackageReference Include="ACadSharp" Version="3.8.67" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Terrain/*.grid" CopyToOutputDirectory="PreserveNewest" />

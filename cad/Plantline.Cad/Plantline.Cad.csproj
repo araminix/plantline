@@ -3,6 +3,6 @@
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ACadSharp" Version="3.8.35" />
+    <PackageReference Include="ACadSharp" Version="3.8.67" />
   </ItemGroup>
 </Project>
